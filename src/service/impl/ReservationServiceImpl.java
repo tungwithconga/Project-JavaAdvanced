@@ -34,8 +34,24 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         int pcId = InputUtils.readInt("Nhập ID PC muốn đặt: ");
-        LocalDateTime startTime = InputUtils.readDateTime("Nhập thời gian bắt đầu (yyyy-MM-dd HH:mm): ");
-        LocalDateTime endTime = InputUtils.readDateTime("Nhập thời gian kết thúc (yyyy-MM-dd HH:mm): ");
+
+        LocalDateTime startTime;
+        LocalDateTime endTime;
+        LocalDateTime now = LocalDateTime.now();
+        while (true) {
+            startTime = InputUtils.readDateTime("Nhập thời gian bắt đầu (yyyy-MM-dd HH:mm): ");
+            endTime = InputUtils.readDateTime("Nhập thời gian kết thúc (yyyy-MM-dd HH:mm): ");
+
+            if (startTime.isBefore(now)) {
+                System.out.println("Lỗi: Không thể đặt lịch lùi về quá khứ. Vui lòng nhập lại!");
+                continue;
+            }
+            if (endTime.isBefore(startTime)) {
+                System.out.println("Lỗi: Thời gian kết thúc phải sau thời gian bắt đầu. Vui lòng nhập lại!");
+                continue;
+            }
+            break;
+        }
 
         Reservation r = new Reservation();
         r.setUserId(userId);
@@ -65,5 +81,29 @@ public class ReservationServiceImpl implements ReservationService {
             );
         }
     }
+    @Override
+    public void updateStatus() {
+        int reservationId = InputUtils.readInt("Nhập ID yêu cầu đặt máy cần cập nhật: ");
+        System.out.println("Chọn trạng thái mới:");
+        System.out.println("1. CONFIRMED");
+        System.out.println("2. DENIED");
+        System.out.println("3. DONE");
+        int choice = InputUtils.readInt("Lựa chọn: ");
+
+        String newStatus = null;
+        switch (choice) {
+            case 1: newStatus = "CONFIRMED"; break;
+            case 2: newStatus = "DENIED"; break;
+            case 3: newStatus = "DONE"; break;
+            default:
+                System.out.println("Lựa chọn không hợp lệ!");
+                return;
+        }
+
+        reservationDAO.updateStatus(reservationId, newStatus);
+        System.out.println("Đã cập nhật trạng thái yêu cầu #" + reservationId + " thành " + newStatus);
+    }
+
+
 
 }

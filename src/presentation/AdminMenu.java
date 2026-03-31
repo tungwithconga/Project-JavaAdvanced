@@ -18,22 +18,18 @@ public class AdminMenu {
 
     public static void menu() {
         while (true) {
-            System.out.println("\n===== ADMIN MENU =====");
-            System.out.println("1. Quan ly PC");
-            System.out.println("2. Quan ly dich vu");
-            System.out.println("0. Thoat");
+            ConsoleUtils.printHeader("===== ADMIN MENU =====");
+            ConsoleUtils.printRow("1. Quản lý PC");
+            ConsoleUtils.printRow("2. Quản lý dịch vụ");
+            ConsoleUtils.printRow("0. Thoát");
+            ConsoleUtils.printLine();
 
-            int choice = Integer.parseInt(sc.nextLine());
-
+            int choice = InputUtils.readInt("Chọn chức năng: ");
             switch (choice) {
-                case 1:
-                    pcMenu();
-                    break;
-                case 2:
-                    serviceMenu();
-                    break;
-                case 0:
-                    return;
+                case 1 -> pcMenu();
+                case 2 -> serviceMenu();
+                case 0 -> { return; }
+                default -> System.out.println("Lựa chọn không hợp lệ!");
             }
         }
     }
@@ -41,21 +37,23 @@ public class AdminMenu {
     // ================= PC =================
     private static void pcMenu() {
         while (true) {
-            System.out.println("\n--- PC MENU ---");
-            System.out.println("1. Hien thi");
-            System.out.println("2. Them");
-            System.out.println("3. Sua");
-            System.out.println("4. Xoa");
-            System.out.println("0. Quay lai");
+            ConsoleUtils.printHeader("--- PC MENU ---");
+            ConsoleUtils.printLine();
+            ConsoleUtils.printRow("1. Hiển thị danh sách PC");
+            ConsoleUtils.printRow("2. Thêm PC mới");
+            ConsoleUtils.printRow("3. Sửa thông tin PC");
+            ConsoleUtils.printRow("4. Xóa PC");
+            ConsoleUtils.printRow("0. Quay lại");
+            ConsoleUtils.printLine();
 
-            int c = Integer.parseInt(sc.nextLine());
-
+            int c = InputUtils.readInt("Chọn chức năng: ");
             switch (c) {
-                case 1: showPC(); break;
-                case 2: addPC(); break;
-                case 3: updatePC(); break;
-                case 4: deletePC(); break;
-                case 0: return;
+                case 1 -> showPC();
+                case 2 -> addPC();
+                case 3 -> updatePC();
+                case 4 -> deletePC();
+                case 0 -> { return; }
+                default -> System.out.println("Lựa chọn không hợp lệ!");
             }
         }
     }
@@ -92,106 +90,94 @@ public class AdminMenu {
         System.out.println("Thêm PC thành công!");
     }
 
-
     private static void updatePC() {
-        System.out.print("Nhap ID: ");
-        int id = Integer.parseInt(sc.nextLine());
-
+        int id = InputUtils.readInt("Nhập ID: ");
         PC old = pcDAO.findById(id);
 
         if (old == null) {
-            System.out.println("ID khong ton tai");
+            System.out.println("ID không tồn tại");
             return;
         }
 
-        System.out.println("Thong tin cu: " + old.getName());
+        System.out.println("Thông tin cũ: " + old.getName());
 
-        System.out.print("Name moi: ");
-        String name = sc.nextLine();
-
-        System.out.print("Type moi: ");
-        String type = sc.nextLine();
-
-        System.out.print("Price moi: ");
-        double price = Double.parseDouble(sc.nextLine());
+        String name = InputUtils.readString("Name mới: ");
+        String type = InputUtils.readString("Type mới: ");
+        double price = InputUtils.readDouble("Price mới: ");
 
         old.setName(name);
         old.setType(type);
         old.setPricePerHour(price);
 
         pcDAO.update(old);
+        System.out.println("Cập nhật PC thành công!");
     }
 
     private static void deletePC() {
-        System.out.print("Nhap ID: ");
-        int id = Integer.parseInt(sc.nextLine());
-
+        int id = InputUtils.readInt("Nhập ID: ");
         PC pc = pcDAO.findById(id);
 
         if (pc == null) {
-            System.out.println("ID khong ton tai");
+            System.out.println("ID không tồn tại");
             return;
         }
 
-        System.out.print("Ban co chac muon xoa? (Y/N): ");
-        String confirm = sc.nextLine();
-
+        String confirm = InputUtils.readString("Bạn có chắc muốn xóa? (Y/N): ");
         if (confirm.equalsIgnoreCase("Y")) {
             pcDAO.delete(id);
+            System.out.println("Đã xóa PC!");
         }
     }
 
     // ================= SERVICE =================
     private static void serviceMenu() {
         while (true) {
-            System.out.println("\n--- SERVICE MENU ---");
-            ConsoleUtils.printLine();
-            System.out.println("1. Hien thi");
-            System.out.println("2. Them");
-            System.out.println("3. Sua");
-            System.out.println("4. Xoa");
-            System.out.println("0. Quay lai");
+            ConsoleUtils.printHeader("--- SERVICE MENU ---");
+            ConsoleUtils.printRow("1", "Hiển thị dịch vụ");
+            ConsoleUtils.printRow("2", "Thêm dịch vụ");
+            ConsoleUtils.printRow("3", "Sửa dịch vụ");
+            ConsoleUtils.printRow("4", "Xóa dịch vụ");
+            ConsoleUtils.printRow("0", "Quay lại");
             ConsoleUtils.printLine();
 
-            int c = Integer.parseInt(sc.nextLine());
-
+            int c = InputUtils.readInt("Chọn chức năng: ");
             switch (c) {
-                case 1: showService(); break;
-                case 2: addService(); break;
-                case 3: updateService(); break;
-                case 4: deleteService(); break;
-                case 0: return;
+                case 1 -> showService();
+                case 2 -> addService();
+                case 3 -> updateService();
+                case 4 -> deleteService();
+                case 0 -> { return; }
+                default -> System.out.println("Lựa chọn không hợp lệ!");
             }
         }
     }
 
     private static void showService() {
         List<ServiceItem> list = serviceDAO.findAll();
-        System.out.println("ID | Name | Price | Stock");
+        ConsoleUtils.printHeader("Danh sách dịch vụ");
+        ConsoleUtils.printRow("ID", "Name", "Price", "Stock");
+        ConsoleUtils.printLine();
 
         for (ServiceItem s : list) {
-            System.out.printf("%d | %s | %.0f | %d\n",
-                    s.getId(), s.getName(), s.getPrice(), s.getStock());
+            ConsoleUtils.printRow(
+                    String.valueOf(s.getId()),
+                    s.getName(),
+                    String.format("%.0f", s.getPrice()),
+                    String.valueOf(s.getStock())
+            );
         }
     }
 
     private static void addService() {
-        System.out.print("Name: ");
-        String name = sc.nextLine();
-
+        String name = InputUtils.readString("Name: ");
         if (name.isEmpty()) {
-            System.out.println("Khong duoc de trong");
+            System.out.println("Không được để trống");
             return;
         }
 
-        System.out.print("Description: ");
-        String desc = sc.nextLine();
-
-        System.out.print("Price: ");
-        double price = Double.parseDouble(sc.nextLine());
-
-        System.out.print("Stock: ");
-        int stock = Integer.parseInt(sc.nextLine());
+        String desc = InputUtils.readString("Description: ");
+        double price = InputUtils.readDouble("Price: ");
+        int stock = InputUtils.readInt("Stock: ");
 
         ServiceItem s = new ServiceItem();
         s.setName(name);
@@ -200,47 +186,41 @@ public class AdminMenu {
         s.setStock(stock);
 
         serviceDAO.insert(s);
+        System.out.println("Thêm dịch vụ thành công!");
     }
 
     private static void updateService() {
-        System.out.print("Nhap ID: ");
-        int id = Integer.parseInt(sc.nextLine());
-
+        int id = InputUtils.readInt("Nhập ID: ");
         ServiceItem s = serviceDAO.findById(id);
 
         if (s == null) {
-            System.out.println("ID khong ton tai");
+            System.out.println("ID không tồn tại");
             return;
         }
 
-        System.out.print("Price moi: ");
-        double price = Double.parseDouble(sc.nextLine());
-
-        System.out.print("Stock moi: ");
-        int stock = Integer.parseInt(sc.nextLine());
+        double price = InputUtils.readDouble("Price mới: ");
+        int stock = InputUtils.readInt("Stock mới: ");
 
         s.setPrice(price);
         s.setStock(stock);
 
         serviceDAO.update(s);
+        System.out.println("Cập nhật dịch vụ thành công!");
     }
 
     private static void deleteService() {
-        System.out.print("Nhap ID: ");
-        int id = Integer.parseInt(sc.nextLine());
-
+        int id = InputUtils.readInt("Nhập ID: ");
         ServiceItem s = serviceDAO.findById(id);
 
         if (s == null) {
-            System.out.println("ID khong ton tai");
+            System.out.println("ID không tồn tại");
             return;
         }
 
-        System.out.print("Xac nhan xoa? (Y/N): ");
-        String confirm = sc.nextLine();
-
+        String confirm = InputUtils.readString("Xác nhận xóa? (Y/N): ");
         if (confirm.equalsIgnoreCase("Y")) {
             serviceDAO.delete(id);
+            System.out.println("Đã xóa dịch vụ!");
         }
     }
 }
